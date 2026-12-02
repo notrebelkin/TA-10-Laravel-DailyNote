@@ -1,7 +1,7 @@
 <?php
 
-// Sembunyikan error deprecation dari PHP 8.5 agar tidak memicu 500 di Laravel
-error_reporting(E_ALL & ~E_DEPRECATED & ~E_STRICT & ~E_NOTICE);
+// Hanya abaikan E_DEPRECATED. JANGAN masukkan E_STRICT (sudah dihapus di PHP 8.4+)
+error_reporting(E_ALL & ~E_DEPRECATED & ~E_NOTICE);
 
 use Illuminate\Http\Request;
 
@@ -26,7 +26,6 @@ $serverlessEnv = [
 ]; 
 
 foreach ($serverlessEnv as $key => $value) { 
-    // Jangan timpa jika sudah diset di Environment Variables Vercel 
     if (getenv($key) === false || getenv($key) === '') { 
         putenv("$key=$value"); 
         $_ENV[$key] = $value; 
@@ -50,8 +49,15 @@ $app->useStoragePath($tmp);
 // Supaya Laravel tidak menganggap "/api" sebagai folder skrip 
 $_SERVER['SCRIPT_NAME'] = '/index.php'; 
 $_SERVER['PHP_SELF'] = '/index.php'; 
-
-// PERBAIKAN TYPO DI SINI: $_SERVER dan __DIR__
 $_SERVER['SCRIPT_FILENAME'] = __DIR__.'/../public/index.php'; 
 
-$app->handleRequest(Request::capture());
+// ==========================================
+// PERBAIKAN UNTUK LARAVEL 10 KE BAWAH
+// ==========================================
+$kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
+$response = $kernel->handle(
+    $request = Request::capture()
+);
+$response->send();
+
+$kernel->terminate($request, $response);
