@@ -9,7 +9,7 @@ class Catatan extends Model
 {
     use HasFactory;
 
-    protected $table = 'catatan';
+    protected $table = 'catatan_2';
 
     protected $primaryKey = 'id';
 
